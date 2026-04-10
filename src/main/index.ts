@@ -2,6 +2,7 @@ import { app, shell, BrowserWindow } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { registerIpcHandlers } from './ipc-handlers'
+import { startLocalServer, stopLocalServer } from './server'
 
 function createWindow(): void {
   const mainWindow = new BrowserWindow({
@@ -36,6 +37,7 @@ function createWindow(): void {
   }
 
   registerIpcHandlers(mainWindow)
+  startLocalServer(mainWindow)
 }
 
 app.whenReady().then(() => {
@@ -53,6 +55,7 @@ app.whenReady().then(() => {
 })
 
 app.on('window-all-closed', () => {
+  stopLocalServer()
   if (process.platform !== 'darwin') {
     app.quit()
   }

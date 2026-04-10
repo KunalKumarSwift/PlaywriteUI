@@ -10,7 +10,7 @@ interface WorkflowState {
 
   // Actions
   setWorkflowName: (name: string) => void
-  addNode: (actionId: ActionId, atIndex?: number) => void
+  addNode: (actionId: ActionId, atIndex?: number, initialParams?: Record<string, string>) => void
   removeNode: (instanceId: string) => void
   moveNode: (fromIndex: number, toIndex: number) => void
   updateNodeParam: (instanceId: string, paramName: string, value: string) => void
@@ -50,7 +50,7 @@ export const useWorkflowStore = create<WorkflowState>((set) => ({
       workflow: { ...s.workflow, name, updatedAt: new Date().toISOString() }
     })),
 
-  addNode: (actionId, atIndex) => {
+  addNode: (actionId, atIndex, initialParams) => {
     const def = getAction(actionId)
     const defaults: Record<string, string> = {}
     def.params.forEach((p) => {
@@ -60,7 +60,7 @@ export const useWorkflowStore = create<WorkflowState>((set) => ({
       instanceId: nanoid(),
       actionId,
       label: def.label,
-      params: defaults,
+      params: { ...defaults, ...initialParams },
       enabled: true
     }
     set((s) => {

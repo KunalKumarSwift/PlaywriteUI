@@ -14,6 +14,9 @@ import { CanvasDropOverlay } from './components/WorkflowCanvas/CanvasDropOverlay
 import { useDragAndDrop } from './hooks/useDragAndDrop'
 import { useUIStore } from './stores/uiStore'
 
+import { useWorkflowStore } from './stores/workflowStore'
+import type { ActionId } from './types/workflow'
+
 function collisionDetection(args: Parameters<typeof pointerWithin>[0]) {
   const pointerCollisions = pointerWithin(args)
   return pointerCollisions.length > 0 ? pointerCollisions : closestCenter(args)
@@ -22,6 +25,15 @@ function collisionDetection(args: Parameters<typeof pointerWithin>[0]) {
 export default function App() {
   const { sensors, activeDrag, onDragStart, onDragOver, onDragEnd } = useDragAndDrop()
   const { terminalOpen, toggleTerminal } = useUIStore()
+  const { addNode } = useWorkflowStore()
+
+  React.useEffect(() => {
+    if (!window.electronAPI) return
+    const unsub = window.electronAPI.onAddStep(({ actionId, params }) => {
+      addNode(actionId as ActionId, undefined, params)
+    })
+    return () => unsub()
+  }, [addNode])
 
   return (
     <div className="flex flex-col h-screen bg-zinc-950 text-zinc-100 overflow-hidden">

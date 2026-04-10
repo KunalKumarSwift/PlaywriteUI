@@ -29,5 +29,19 @@ contextBridge.exposeInMainWorld('electronAPI', {
       callback(data)
     ipcRenderer.on('script:done', handler)
     return () => ipcRenderer.removeListener('script:done', handler)
+  },
+
+  onSelectorPicked: (callback: (selector: string) => void) => {
+    const handler = (_: Electron.IpcRendererEvent, selector: string): void =>
+      callback(selector)
+    ipcRenderer.on('selector:picked', handler)
+    return () => ipcRenderer.removeListener('selector:picked', handler)
+  },
+
+  onAddStep: (callback: (data: { actionId: string; params: Record<string, string> }) => void) => {
+    const handler = (_: Electron.IpcRendererEvent, data: { actionId: string; params: Record<string, string> }): void =>
+      callback(data)
+    ipcRenderer.on('workflow:add-step', handler)
+    return () => ipcRenderer.removeListener('workflow:add-step', handler)
   }
 })

@@ -57,7 +57,10 @@ export function ActionNode({ node, index, isSelected }: Props) {
         transition,
         opacity: isDragging ? 0.3 : 1
       }}
-      onClick={() => selectNode(node.instanceId)}
+      onClick={(e) => {
+        e.stopPropagation()
+        selectNode(node.instanceId)
+      }}
       className={[
         'flex items-center gap-2 p-2.5 rounded border border-zinc-700 border-l-2 cursor-pointer',
         'transition-colors group',

@@ -1,7 +1,7 @@
-import { ipcMain, dialog, BrowserWindow } from 'electron'
+import { ipcMain, dialog, BrowserWindow, app } from 'electron'
 import { spawn } from 'child_process'
 import { writeFileSync, mkdirSync } from 'fs'
-import { join, dirname } from 'path'
+import { join } from 'path'
 import { tmpdir } from 'os'
 import { readWorkflow, writeWorkflow, writeScript, parseConfigFile } from './file-system'
 import type { Workflow } from '../shared/workflow'
@@ -80,16 +80,33 @@ export function registerIpcHandlers(mainWindow: BrowserWindow): void {
       /* exists */
     }
 
-    const scriptPath = join(tmpDir, `run-${Date.now()}.ts`)
+    const scriptName = `run-${Date.now()}.spec.ts`
+    const scriptPath = join(tmpDir, scriptName)
     writeFileSync(scriptPath, payload.script, 'utf-8')
 
     const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx'
 
+    const projectRoot = app.getAppPath()
+
     return new Promise<{ exitCode: number }>((resolve) => {
-      const child = spawn(npx, ['ts-node', scriptPath], {
-        env: { ...process.env },
-        cwd: dirname(scriptPath)
-      })
+      const child = spawn(
+        npx,
+        [
+          'playwright',
+          'test',
+          '-c',
+          tmpDir,
+          scriptName,
+          '--headed'
+        ],
+        {
+          env: {
+            ...process.env,
+            NODE_PATH: join(projectRoot, 'node_modules')
+          },
+          cwd: projectRoot
+        }
+      )
 
       child.stdout.on('data', (data: Buffer) => {
         mainWindow.webContents.send('script:output', { text: data.toString(), stream: 'stdout' })

@@ -12,6 +12,8 @@ export interface ElectronAPI {
   runScript: (script: string, timeout: number) => Promise<{ exitCode: number }>
   onScriptOutput: (callback: (data: { text: string; stream: 'stdout' | 'stderr' }) => void) => () => void
   onScriptDone: (callback: (data: { exitCode: number }) => void) => () => void
+  onSelectorPicked: (callback: (selector: string) => void) => () => void
+  onAddStep: (callback: (data: { actionId: string; params: Record<string, string> }) => void) => () => void
 }
 
 declare global {
